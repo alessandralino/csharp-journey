@@ -1,42 +1,74 @@
-﻿/*
- *  Soma Móvel (Moving Sum)
-Escreva um método que, dado uma lista de números (List<float>) e um windowSize, retorne uma lista com a soma de cada janela deslizante.
-Exemplo:
-Entrada: [1, 2, 3, 4], windowSize = 2
-Saída: [3, 5, 7]
-(1+2, 2+3, 3+4) 
- */
+﻿using System;
+using System.Collections.Generic;
 
-
-IEnumerable<float> CalculateSumMobile(IList<float> list, int windowSize)
+class Program
 {
-    var res = new List<float>();
-
-    if (list == null || list?.Count == 0 || list?.Count < windowSize)
+    static void Main()
     {
-        return res;
-    }
-
-    for (int i = 0; i <= list?.Count - windowSize; i++)
-    {
-        float avgWindow = 0;
-
-        for(int j = i; j < i+ windowSize; j++)
+        while (true)
         {
-            avgWindow = list![j] + avgWindow;
-        }
+            string line = Console.ReadLine();
+            if (string.IsNullOrEmpty(line)) continue;
 
-        res.Add(avgWindow/windowSize);
+            int n = int.Parse(line);
+            if (n == 0) break;
+
+            bool?[] bits = new bool?[32]; // null = unknown, false = 0, true = 1
+
+            for (int i = 0; i < n; i++)
+            {
+                string[] parts = Console.ReadLine().Split();
+                string op = parts[0];
+                int a = int.Parse(parts[1]);
+
+                if (op == "SET")
+                {
+                    bits[a] = true;
+                }
+                else if (op == "CLEAR")
+                {
+                    bits[a] = false;
+                }
+                else
+                {
+                    int b = int.Parse(parts[2]);
+
+                    if (op == "AND")
+                    {
+                        bits[a] = And(bits[a], bits[b]);
+                    }
+                    else if (op == "OR")
+                    {
+                        bits[a] = Or(bits[a], bits[b]);
+                    }
+                }
+            }
+
+            // Output from bit 31 (MSB) to bit 0 (LSB)
+            for (int i = 31; i >= 0; i--)
+            {
+                if (bits[i] == null)
+                    Console.Write("?");
+                else if (bits[i] == true)
+                    Console.Write("1");
+                else
+                    Console.Write("0");
+            }
+            Console.WriteLine();
+        }
     }
 
-    return res;
+    static bool? And(bool? x, bool? y)
+    {
+        if (x == false || y == false) return false;
+        if (x == true && y == true) return true;
+        return null; // unknown
+    }
+
+    static bool? Or(bool? x, bool? y)
+    {
+        if (x == true || y == true) return true;
+        if (x == false && y == false) return false;
+        return null; // unknown
+    }
 }
-
-
-var list = new List<float> { 1, 2, 3, 4 };
-
-var windowSize = 2;
-
-var result = CalculateSumMobile(list, windowSize);
-
-Console.WriteLine($"windowsize={windowSize} result shall be [{string.Join(", ", result)}]");
