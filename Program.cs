@@ -1,42 +1,93 @@
-﻿/*
- *  Soma Móvel (Moving Sum)
-Escreva um método que, dado uma lista de números (List<float>) e um windowSize, retorne uma lista com a soma de cada janela deslizante.
-Exemplo:
-Entrada: [1, 2, 3, 4], windowSize = 2
-Saída: [3, 5, 7]
-(1+2, 2+3, 3+4) 
- */
+﻿using System;
 
-
-IEnumerable<float> CalculateSumMobile(IList<float> list, int windowSize)
+class Program
 {
-    var res = new List<float>();
-
-    if (list == null || list?.Count == 0 || list?.Count < windowSize)
+    static void Main()
     {
-        return res;
-    }
+        const int N = 8;
+        char[,] board = new char[N, N];
+        int turtleX = 7, turtleY = 0; // T always starts bottom-left
+        int dir = 1; // 0=up, 1=right, 2=down, 3=left
 
-    for (int i = 0; i <= list?.Count - windowSize; i++)
-    {
-        float avgWindow = 0;
+        // Directions: up, right, down, left
+        int[] dx = { -1, 0, 1, 0 };
+        int[] dy = { 0, 1, 0, -1 };
 
-        for(int j = i; j < i+ windowSize; j++)
+        // Read board
+        for (int i = 0; i < N; i++)
         {
-            avgWindow = list![j] + avgWindow;
+            string line = Console.ReadLine();
+            for (int j = 0; j < N; j++)
+                board[i, j] = line[j];
         }
 
-        res.Add(avgWindow/windowSize);
+        string program = Console.ReadLine();
+
+        bool bug = false;
+
+        foreach (char cmd in program)
+        {
+            if (bug) break;
+
+            if (cmd == 'F')
+            {
+                int nx = turtleX + dx[dir];
+                int ny = turtleY + dy[dir];
+
+                // Check bounds
+                if (nx < 0 || nx >= N || ny < 0 || ny >= N)
+                {
+                    bug = true;
+                    break;
+                }
+
+                char target = board[nx, ny];
+                if (target == '.' || target == 'D')
+                {
+                    turtleX = nx;
+                    turtleY = ny;
+                }
+                else
+                {
+                    bug = true;
+                    break;
+                }
+            }
+            else if (cmd == 'R')
+            {
+                dir = (dir + 1) % 4;
+            }
+            else if (cmd == 'L')
+            {
+                dir = (dir + 3) % 4; // turn left
+            }
+            else if (cmd == 'X')
+            {
+                int nx = turtleX + dx[dir];
+                int ny = turtleY + dy[dir];
+
+                // Check bounds
+                if (nx < 0 || nx >= N || ny < 0 || ny >= N)
+                {
+                    bug = true;
+                    break;
+                }
+
+                if (board[nx, ny] == 'I')
+                {
+                    board[nx, ny] = '.'; // melt ice
+                }
+                else
+                {
+                    bug = true;
+                    break;
+                }
+            }
+        }
+
+        if (!bug && board[turtleX, turtleY] == 'D')
+            Console.WriteLine("Diamond!");
+        else
+            Console.WriteLine("Bug!");
     }
-
-    return res;
 }
-
-
-var list = new List<float> { 1, 2, 3, 4 };
-
-var windowSize = 2;
-
-var result = CalculateSumMobile(list, windowSize);
-
-Console.WriteLine($"windowsize={windowSize} result shall be [{string.Join(", ", result)}]");
