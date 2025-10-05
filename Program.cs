@@ -1,42 +1,80 @@
-﻿/*
- *  Soma Móvel (Moving Sum)
-Escreva um método que, dado uma lista de números (List<float>) e um windowSize, retorne uma lista com a soma de cada janela deslizante.
-Exemplo:
-Entrada: [1, 2, 3, 4], windowSize = 2
-Saída: [3, 5, 7]
-(1+2, 2+3, 3+4) 
- */
+﻿using System;
+using System.Text;
+using System.Collections.Generic;
 
-
-IEnumerable<float> CalculateSumMobile(IList<float> list, int windowSize)
+public class Program
 {
-    var res = new List<float>();
-
-    if (list == null || list?.Count == 0 || list?.Count < windowSize)
+    public static void Main()
     {
-        return res;
-    }
-
-    for (int i = 0; i <= list?.Count - windowSize; i++)
-    {
-        float avgWindow = 0;
-
-        for(int j = i; j < i+ windowSize; j++)
+        bool firstImage = true;
+        while (true)
         {
-            avgWindow = list![j] + avgWindow;
+            string line = Console.ReadLine();
+            if (line == null) return;
+            line = line.Trim();
+            if (line.Length == 0) continue;
+            
+            int n = int.Parse(line);
+            if (n == 0) return;
+
+            if (!firstImage) Console.WriteLine(); // blank line between images
+            firstImage = false;
+
+            var decodedLines = new List<string>();
+            bool error = false;
+            int? width = null;
+
+            for (int i = 0; i < n; i++)
+            {
+                string scan = Console.ReadLine();
+                if (scan == null) scan = "";
+                scan = scan.Trim();
+                if (scan.Length == 0)
+                {
+                    // no tokens -> empty output line
+                    decodedLines.Add("");
+                    if (width == null) width = 0;
+                    else if (width != 0) error = true;
+                    continue;
+                }
+
+                string[] tokens = scan.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+                // first token is '.' or '#'
+                char cur = tokens[0][0];
+                var sb = new StringBuilder();
+
+                for (int t = 1; t < tokens.Length; t++)
+                {
+                    int cnt = int.Parse(tokens[t]);
+                    if (cnt > 0)
+                    {
+                        sb.Append(new string(cur, cnt));
+                    }
+                    // alternate pixel value
+                    cur = (cur == '.') ? '#' : '.';
+                }
+
+                string decoded = sb.ToString();
+                decodedLines.Add(decoded);
+
+                if (width == null)
+                {
+                    width = decoded.Length;
+                }
+                else if (width != decoded.Length) 
+                { 
+                    error = true; 
+                }
+            }
+
+            // print decoded image
+            foreach (var s in decodedLines)
+                Console.WriteLine(s);
+
+            if (error)
+            {
+                Console.WriteLine("Error decoding image");
+            }
         }
-
-        res.Add(avgWindow/windowSize);
     }
-
-    return res;
 }
-
-
-var list = new List<float> { 1, 2, 3, 4 };
-
-var windowSize = 2;
-
-var result = CalculateSumMobile(list, windowSize);
-
-Console.WriteLine($"windowsize={windowSize} result shall be [{string.Join(", ", result)}]");
